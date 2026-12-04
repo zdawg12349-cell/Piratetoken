@@ -11,4 +11,5 @@ let html = fs.readFileSync('src/index.html', 'utf8');
 html = html.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html);
+fs.writeFileSync('index.html', html); // playable copy at the repo root
 console.log('dist/index.html', (html.length / 1024).toFixed(0) + ' KB');

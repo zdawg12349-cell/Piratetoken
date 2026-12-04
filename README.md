@@ -2,7 +2,7 @@
 
 An original browser battle royale (zero build, solo, 50 bots), tuned to run smoothly on Chromebooks.
 
-**Play:** download `PlunderRoyale.html` (top of the repo) and open it in Chrome. It is one self-contained file (no internet needed).
+**Play:** open `index.html` (top of the repo) in Chrome. It is the whole game built from the `src` folders into one file, so it works offline and straight from a downloaded zip.
 
 ## Features
 - 1.4 km island with 10 named locations: pirate cove with a beached ship, town, castle, cabins, industrial yard, stilt huts, mansion, docks, outpost, cliffs
