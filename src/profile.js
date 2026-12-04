@@ -15,7 +15,7 @@ function fresh() {
     skin: start, wheel: ['loser_sign', 'buddy_bounce', null, null, null, null, null, null],
     pirateAccess: false, tokenFoundAt: null, claimedRotations: [],
     stats: { matches: 0, wins: 0, kills: 0, chests: 0, tokens: 0 },
-    settings: { quality: 'auto', fov: 80, sens: 1, volume: 0.6, showFps: true },
+    settings: { botDiff: 'normal', quality: 'auto', fov: 80, sens: 1, volume: 0.6, showFps: true },
     cheats: { esp: false, espBoxes: true, espNames: true, espHealth: true, espLines: false, espChests: false, aimbot: false, aimKey: 'rmb', fov: 160, smooth: 3, bone: 'head', ptOdds: false, ptCount: 3, ptOpened: 0 },
   };
 }

@@ -212,3 +212,7 @@ button { font-family: inherit; cursor: pointer; }
 .rv-found { position: relative; z-index: 2; font-family: 'Anton'; color: #fff; font-size: calc(var(--H) * 0.024); letter-spacing: .06em; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
 .rv-title { position: relative; z-index: 2; font-family: 'Anton'; color: #ffe27a; font-size: calc(var(--H) * 0.036); line-height: 1.02; text-align: center; letter-spacing: .03em;
   text-shadow: 0 2px 0 #6a3205, 0 0 12px rgba(255,200,80,.7); }
+
+.diffpick { display: flex; gap: 6px; }
+.diffpick button { background: rgba(255,255,255,.08); color: #c9d6f0; border: 1px solid #2d4b85; border-radius: 6px; padding: 5px 14px; font-family: 'Anton'; letter-spacing: 1px; font-size: 15px; }
+.diffpick button.on { background: #ffc83d; color: #2a1a00; border-color: #ffc83d; }

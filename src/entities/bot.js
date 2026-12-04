@@ -5,12 +5,20 @@ import { POIS } from '../world/map.js';
 import { angleWrap, rand } from '../util.js';
 import { EMOTES } from './emotes.js';
 
+// Difficulty only changes how bots treat YOU (bots vs bots stay the same).
+export const BOT_DIFF = {
+  easy:   { skill: 0.5,  aimErr: 0.065, react: 0.8, head: 0.35, fire: 1.6,  sight: 0.65 },
+  normal: { skill: 0.75, aimErr: 0.038, react: 0.45, head: 0.6, fire: 1.3,  sight: 0.8 },
+  hard:   { skill: 1.0,  aimErr: 0.01,  react: 0,   head: 1.0,  fire: 1.0,  sight: 1.0 },
+};
+
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
 export class Bot extends Actor {
   constructor(game, skin, name) {
     super(game, skin, name, false);
-    this.skill = Math.random() * 0.75 + Math.random() * 0.25;
+    this.D = BOT_DIFF[game.settings.botDiff] || BOT_DIFF.normal;
+    this.skill = (Math.random() * 0.75 + Math.random() * 0.25) * this.D.skill;
     this.thinkT = Math.random() * 0.5;
     this.enemy = null; this.seenT = 0; this.reactT = 0;
     this.goal = null; this.goalKind = null; this.goalTimer = 0;
@@ -131,14 +139,14 @@ export class Bot extends Actor {
     if (it.def.auto && this.burstT < 0) return;
     if (it.cool > 0) return;
     if (!this._los) return;
-    it.ammoIn--; it.cool = 1 / it.def.rate * (1.15 - this.skill * 0.15); this.kick = 1;
+    it.ammoIn--; it.cool = 1 / it.def.rate * (1.15 - this.skill * 0.15) * (e.isPlayer ? this.D.fire : 1); this.kick = 1;
     this.headPos(_a); _a.y -= 0.1;
-    const aimHead = Math.random() < 0.15 + this.skill * 0.25;
+    const aimHead = Math.random() < (0.15 + this.skill * 0.25) * (e.isPlayer ? this.D.head : 1);
     (aimHead ? e.headPos(_b) : e.chestPos(_b));
     // lead target a bit + error
     _b.addScaledVector(e.vel, d / 300);
     _b.sub(_a); const l = _b.length(); _b.divideScalar(l);
-    const err = 0.01 + (1 - this.skill) * 0.045 + (e.isPlayer ? this.game.botDifficulty : 0);
+    const err = 0.01 + (1 - this.skill) * 0.045 + (e.isPlayer ? this.D.aimErr : 0);
     const spread = (it.def.pellets ? it.def.spread : it.def.spread * 0.6) + err * (Math.hypot(e.vel.x, e.vel.z) > 3 ? 1.4 : 1);
     this.game.combat.fire(this, it, _a.x, _a.y, _a.z, _b.x, _b.y, _b.z, spread, null);
   }
@@ -149,13 +157,13 @@ export class Bot extends Actor {
     let best = null, bd = 75 + this.skill * 45;
     for (const a of g.actors) {
       if (a === this || !a.alive || a.phase !== 'ground') continue;
-      const d = a.pos.distanceTo(this.pos);
+      const d = a.pos.distanceTo(this.pos) / (a.isPlayer ? this.D.sight : 1);
       if (d < bd) { bd = d; best = a; }
     }
     if (best) {
       this.headPos(_a); best.chestPos(_b);
       const los = g.world.col.lineOfSight(_a.x, _a.y, _a.z, _b.x, _b.y, _b.z);
-      if (los) { if (this.enemy !== best) { this.reactT = 0.25 + (1 - this.skill) * 0.6; } this.enemy = best; this.seenT = g.time; }
+      if (los) { if (this.enemy !== best) { this.reactT = 0.25 + (1 - this.skill) * 0.6 + (best.isPlayer ? this.D.react : 0); } this.enemy = best; this.seenT = g.time; }
     }
     if (this.enemy) {
       this.headPos(_a); this.enemy.chestPos(_b);

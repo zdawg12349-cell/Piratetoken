@@ -42,6 +42,7 @@ export class Lobby {
           <div class="skinname" id="skinName"></div>
           <div class="playbox">
             <div class="mode">SOLO · ZERO BUILD · 50 BOTS</div>
+            <div class="diffpick" id="diffPick"><button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="hard">HARD</button></div>
             <button class="playbtn" id="playBtn">PLAY</button>
             <div class="odds">Pirate Token drop chance: <b>1 in ${TOKEN_ODDS.toLocaleString()}</b> per chest · press <b>M</b> in-game for the cheat menu</div>
           </div>
@@ -65,6 +66,7 @@ export class Lobby {
       </div>
       <div class="tab settings" data-pane="settings">
         <div class="setbox">
+          <label>Bot difficulty <select id="setDiff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
           <label>Graphics quality <select id="setQ"><option value="auto">Auto (dynamic resolution, targets 30+ FPS)</option><option value="low">Low (Chromebook)</option><option value="medium">Medium</option><option value="high">High</option></select></label>
           <label>Field of view <input type="range" id="setFov" min="65" max="100"> <i id="setFovV"></i></label>
           <label>Mouse sensitivity <input type="range" id="setSens" min="0.2" max="3" step="0.05"> <i id="setSensV"></i></label>
@@ -78,6 +80,7 @@ export class Lobby {
     this.root = root;
     root.querySelectorAll('nav button').forEach(b => b.onclick = () => { Audio.init(); Audio.click(); this.tab(b.dataset.tab); });
     root.querySelectorAll('.subnav button').forEach(b => b.onclick = () => { root.querySelectorAll('.subnav button').forEach(x => x.classList.toggle('on', x === b)); root.querySelectorAll('.lpane').forEach(p => p.classList.toggle('on', p.dataset.lp === b.dataset.sub)); });
+    root.querySelectorAll('#diffPick button').forEach(b => b.onclick = () => { Profile.data.settings.botDiff = b.dataset.d; Profile.save(); this.refresh(); Audio.init(); Audio.click(); });
     root.querySelector('#playBtn').onclick = () => { Audio.init(); app.startMatch(); };
     this.thumbs = new Map(); this.thumbQueue = [];
     this.selWheel = 0;
@@ -102,6 +105,8 @@ export class Lobby {
     this.root.querySelector('#coins').textContent = d.pirateAccess ? '∞ (Pirate Access)' : d.coins.toLocaleString();
     this.root.querySelector('#paBadge').innerHTML = d.pirateAccess ? `<img src="${this.medalURL || ''}"> PIRATE SHOP ACCESS` : '';
     this.root.querySelector('#skinName').innerHTML = `<small style="color:${RC(s.rarity)}">${RARITY[s.rarity].name.toUpperCase()} OUTFIT</small>${s.name}`;
+    this.root.querySelectorAll('#diffPick button').forEach(b => b.classList.toggle('on', b.dataset.d === (d.settings.botDiff || 'normal')));
+    const sd = this.root.querySelector('#setDiff'); if (sd) sd.value = d.settings.botDiff || 'normal';
     const st = d.stats;
     this.root.querySelector('#statsBox').innerHTML = `<div><b>${st.wins}</b>wins</div><div><b>${st.kills}</b>elims</div><div><b>${st.matches}</b>matches</div><div><b>${st.chests}</b>chests</div><div><b>${st.tokens}</b>pirate tokens</div><div><b>${d.ownedSkins.length}</b>/150 outfits</div>`;
   }
@@ -207,6 +212,7 @@ export class Lobby {
   // ---------- settings ----------
   initSettings() {
     const s = Profile.data.settings, $ = (id) => this.root.querySelector('#' + id);
+    $('setDiff').value = s.botDiff || 'normal'; $('setDiff').onchange = () => { s.botDiff = $('setDiff').value; Profile.save(); };
     $('setQ').value = s.quality; $('setFov').value = s.fov; $('setSens').value = s.sens; $('setVol').value = s.volume; $('setFps').checked = s.showFps;
     const upd = () => { $('setFovV').textContent = s.fov; $('setSensV').textContent = s.sens.toFixed(2); };
     $('setQ').onchange = () => { s.quality = $('setQ').value; Profile.save(); this.app.applyQuality(); };

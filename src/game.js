@@ -60,7 +60,6 @@ export class Game {
     this.profile = Profile.data; this.settings = this.profile.settings; this.cheats = this.profile.cheats;
     this.emotes = EmoteSystem;
     this.time = 0; this.running = true; this.paused = false; this.over = false; this.renderScale = app.renderScale;
-    this.botDifficulty = 0.01;
     const scene = this.scene = new THREE.Scene();
     scene.background = new THREE.Color(SKY);
     this.applyQuality();
