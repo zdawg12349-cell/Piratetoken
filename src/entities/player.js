@@ -4,13 +4,14 @@ import { Actor, RADIUS } from './actor.js';
 import { Input } from '../input.js';
 import { Audio } from '../audio.js';
 import { clamp, angleWrap } from '../util.js';
+export const TOKEN_SEARCH = 1.4;   // the token chest takes longer to search (it glows gold the whole time)
 
 const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _t = new THREE.Vector3();
 
 export class Player extends Actor {
   constructor(game, skin, name) {
     super(game, skin, name, true);
-    this.camDist = 3.4; this.bloom = 0; this.ads = false; this.interactT = 0; this.interactTarget = null;
+    this.camDist = 3.4; this.bloom = 0; this.ads = false; this.interactT = 0; this.interactNeed = 0.45; this.interactTarget = null;
     this.stepT = 0; this.fov = 80; this.stormTick = 0;
   }
   onLand(v) { if (v > 6) Audio.land(); }
@@ -142,9 +143,13 @@ export class Player extends Actor {
     if (chest && (!drop || true)) {
       this.interactTarget = { type: 'chest', chest };
       if (Input.down('KeyE')) {
+        // the roll happens when the search starts, so the token chest can glow gold while you search it
+        const token = g.rollToken(chest);
         this.interactT += dt;
-        if (this.interactT >= 0.45) { this.interactT = 0; g.openChestByPlayer(chest); }
-      } else this.interactT = 0;
+        this.interactNeed = token ? TOKEN_SEARCH : 0.45;
+        if (token) g.reveal.preGlow(chest, this.interactT / TOKEN_SEARCH, dt);
+        if (this.interactT >= this.interactNeed) { this.interactT = 0; g.openChestByPlayer(chest); }
+      } else { if (this.interactT > 0 && chest.tokenRoll) g.reveal.preGlow(chest, 0, dt); this.interactT = 0; }
       return;
     }
     this.interactT = 0;

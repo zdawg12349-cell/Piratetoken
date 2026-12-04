@@ -115,15 +115,24 @@ export class Game {
     this.hud.toast(e.name, 1.5);
   }
   // ---------- chest + Pirate Token logic ----------
-  openChestByPlayer(chest) {
+  // decided once per chest, the moment the player starts searching it
+  rollToken(chest) {
+    if (chest.tokenRoll !== undefined) return chest.tokenRoll;
     const c = this.cheats;
     let token = false;
-    if (c.ptOdds) {
-      if (c.ptOpened >= c.ptCount) token = true;
+    if (this.reveal.active) token = false;
+    else if (c.ptOdds) {
+      if (c.ptOpened >= c.ptCount) { token = true; c.ptOpened = 0; }
       else c.ptOpened++;
     } else token = Math.random() < 1 / TOKEN_ODDS;
+    chest.tokenRoll = token;
+    this.cheatMenu.refresh();
+    return token;
+  }
+  openChestByPlayer(chest) {
+    const token = this.rollToken(chest);
     this.profile.stats.chests++;
-    if (token && !this.reveal.active) { this.reveal.start(chest); if (c.ptOdds) c.ptOpened = 0; }
+    if (token && !this.reveal.active) this.reveal.start(chest);
     else this.loot.openChest(chest, true);
     this.cheatMenu.refresh(); Profile.save();
   }

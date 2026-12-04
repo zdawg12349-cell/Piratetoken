@@ -130,7 +130,7 @@ export class HUD {
     const tg = p.interactTarget;
     if (tg) {
       this.el.prompt.style.display = 'flex';
-      if (tg.type === 'chest') { this.el.promptText.textContent = 'Search Chest (hold)'; this.ring.style.strokeDashoffset = 94 * (1 - p.interactT / 0.45); }
+      if (tg.type === 'chest') { this.el.promptText.textContent = 'Search Chest (hold)'; this.ring.style.strokeDashoffset = 94 * (1 - p.interactT / (p.interactNeed || 0.45)); }
       else { const itm = tg.drop.item; this.el.promptText.innerHTML = `Pick up <b style="color:${RAR_CSS[itm.rarity]}">${itm.name}${itm.count > 1 ? ' x' + itm.count : ''}</b>`; this.ring.style.strokeDashoffset = 94; }
     } else this.el.prompt.style.display = 'none';
     if (p.useT > 0) { this.el.usebar.style.display = 'block'; this.el.usebar.firstChild.style.width = (100 * (1 - p.useT / p.useMax)) + '%'; this.el.usebar.lastChild.textContent = p.useItem?.name + ' ' + p.useT.toFixed(1) + 's'; }
